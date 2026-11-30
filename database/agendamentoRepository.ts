@@ -44,9 +44,33 @@ function toAgendamentoComPaciente (row: AgendamentoRowWithPaciente): Agendamento
     };
 }
 
+export class HorarioOcupadoError extends Error {
+    constructor() {
+        super('Já existe uma consulta nesta data, horário e localidade.');
+        this.name = 'HorarioOcupadoError';
+    }
+}
+
+async function garantirHorarioLivre(
+    db: SQLiteDatabase,
+    dados: Pick<AgendamentoForm, 'data' | 'horario' | 'localidade'>,
+    ignorarId?: string,
+): Promise<void> {
+    const conflito = await db.getFirstAsync<{ id: string }>(
+        `SELECT id FROM agendamento
+         WHERE data = ? AND horario = ? AND localidade = ?
+           AND status <> 'CANCELADO'
+           AND id <> ?
+         LIMIT 1`,
+        [dados.data, dados.horario, dados.localidade, ignorarId ?? ''],
+    );
+    if (conflito) throw new HorarioOcupadoError();
+}
+
 export async function inserirAgendamento(db: SQLiteDatabase, dados: AgendamentoForm): Promise<string> {
     const id = Crypto.randomUUID();
     await db.withTransactionAsync(async () => {
+        await garantirHorarioLivre(db, dados);
         await db.runAsync(
             'INSERT INTO agendamento (id, paciente_id, data, horario, localidade, status, criado_em) VALUES (?, ?, ?, ?, ?, ?, ?)',
             [id, dados.pacienteId, dados.data, dados.horario, dados.localidade, dados.status, new Date().toISOString()]
@@ -113,6 +137,7 @@ export async function buscarAgendamentoPorId(db: SQLiteDatabase, agendamentoId: 
 
 export async function atualizarAgendamento(db: SQLiteDatabase, agendamentoId: string, dados: AgendamentoForm): Promise<void> {
     await db.withTransactionAsync(async () => {
+        await garantirHorarioLivre(db, dados, agendamentoId);
         await db.runAsync(
             'UPDATE agendamento SET paciente_id = ?, data = ?, horario = ?, localidade = ?, status = ? WHERE id = ?',
             [dados.pacienteId, dados.data, dados.horario, dados.localidade, dados.status, agendamentoId]

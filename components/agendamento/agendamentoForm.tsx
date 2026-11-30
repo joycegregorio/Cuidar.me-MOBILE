@@ -1,4 +1,4 @@
-import { inserirAgendamento } from '@/database/agendamentoRepository';
+import { HorarioOcupadoError, inserirAgendamento } from '@/database/agendamentoRepository';
 import { useAoBaixarDados } from '@/hooks/use-ao-baixar-dados';
 import { pacienteRepository } from '@/database/pacienteRepository';
 import type { Paciente } from '@/types/paciente';
@@ -115,6 +115,9 @@ export default function AgendamentoForm({ onSalvo }: Props) {
       setLocalidade('');
       onSalvo?.();
     } catch (error) {
+      if (error instanceof HorarioOcupadoError) {
+        return Alert.alert('Horário indisponível', error.message);
+      }
       console.error('Erro ao salvar agendamento:', error);
       Alert.alert('Erro', 'Não foi possível agendar a consulta. Tente novamente!');
     } finally {

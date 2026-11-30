@@ -8,6 +8,7 @@ import { Alert, FlatList, Pressable, ScrollView, StyleSheet, Text, View } from '
 
 import RemarcarAgendamentoCard from '@/components/agendamento/remarcarAgendamentoCard';
 import {
+  HorarioOcupadoError,
   atualizarAgendamento,
   atualizarStatusAgendamento,
   listarAgendamentos,
@@ -105,6 +106,10 @@ export default function ConsultasAgendadasCard() {
       setRemarcandoConsultaId(null);
       Alert.alert('Sucesso', 'Consulta remarcada com sucesso!');
     } catch (error) {
+      if (error instanceof HorarioOcupadoError) {
+        Alert.alert('Horário indisponível', error.message);
+        return;
+      }
       console.error('Erro ao remarcar a consulta:', error);
       Alert.alert('Erro', 'Não foi possível remarcar a consulta.');
     }
