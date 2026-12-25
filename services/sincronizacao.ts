@@ -1,7 +1,7 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { filaRepository } from '@/database/filaRepository';
-import { ApiError, requisicaoApi } from '@/services/api';
+import { ApiError, requisicaoApi, temToken } from '@/services/api';
 import { baixarDados } from '@/services/baixarDados';
 import { lerSessao } from '@/services/sessao';
 import type { ItemFila } from '@/types/fila';
@@ -74,6 +74,7 @@ let sincronizando = false;
 let pedirDeNovo = false;
 
 export async function sincronizarFila(db: SQLiteDatabase): Promise<void> {
+    if(!temToken()) return;
     if(sincronizando) {
         pedirDeNovo = true;
         return;
@@ -128,8 +129,8 @@ export async function sincronizarTudo(db: SQLiteDatabase): Promise<void> {
     if(baixando) return;
     baixando = true;
     try {
-        const psicologo = await lerSessao();
-        if(psicologo) await baixarDados(db, psicologo.id);
+        const sessao = await lerSessao();
+        if(sessao && temToken()) await baixarDados(db, sessao.psicologo.id);
     } catch (error) {
         console.warn('Não foi possível baixar os dados do servidor:', error);
     } finally {

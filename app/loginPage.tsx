@@ -20,7 +20,7 @@ import { type ErrosLogin, validarLogin } from '@/utils/validacaoPsicologo';
 import FundoGradiente from '@/components/ui/fundoGradiente';
 
 export default function Login() {
-  const { entrar } = useAuth();
+  const { entrar, sessaoExpirada } = useAuth();
   const insets = useSafeAreaInsets();
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
@@ -70,6 +70,14 @@ export default function Login() {
         >
           <Text style={styles.title}>Realize seu Login</Text>
           <View style={styles.card}>
+            {sessaoExpirada ? (
+              <View style={styles.aviso} accessibilityRole="alert">
+                <Text style={styles.avisoTexto}>
+                  Sua sessão expirou. Entre de novo para continuar. O que você registrou sem internet continua guardado.
+                </Text>
+              </View>
+            ) : null}
+
             <View style={styles.section}>
               <Text style={styles.sectionTitle}>Dados de acesso</Text>
 
@@ -159,6 +167,20 @@ const styles = StyleSheet.create({
   },
   section: {
     marginBottom: 8,
+  },
+  aviso: {
+    maxWidth: 250,
+    alignSelf: 'center',
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    borderLeftWidth: 4,
+    borderLeftColor: '#5b00d2',
+    borderRadius: 8,
+    backgroundColor: '#f4eefa',
+  },
+  avisoTexto: {
+    color: '#1f1f8b',
+    fontSize: 13,
   },
   sectionTitle: {
     fontSize: 16,

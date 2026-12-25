@@ -70,6 +70,7 @@ O que acontece com cada resposta do servidor:
 |---|---|
 | **2xx** (sucesso) | Remove o item da fila e segue para o próximo |
 | **Sem resposta** (sem internet ou tempo esgotado) ou **5xx** | Guarda o item, soma uma tentativa e **para**. Os próximos também falhariam, então tenta de novo mais tarde |
+| **401** (sessão expirada) | Guarda o item e **para**, como acima, e o app volta para o login. Depois que o profissional entra de novo, a fila continua de onde parou |
 | **4xx** (por exemplo, 409 de CPF duplicado ou 404) | Marca o item com o erro e **segue para o próximo**. Reenviar não resolveria, então o usuário é avisado |
 
 Os itens que dependem de um item com erro **ficam esperando**: outras alterações do mesmo registro e, se for um paciente, os agendamentos dele. Eles só são enviados depois que o usuário toca em **tentar de novo** e o envio dá certo. Se o usuário tocar em **descartar**, essas alterações dependentes também saem da fila.
@@ -171,6 +172,8 @@ erDiagram
 
 - A senha é enviada para a API, que a guarda como **hash BCrypt**. Ela nunca é salva no aparelho
 - O login responde com a mesma mensagem para e-mail inexistente e para senha errada, para não revelar quais e-mails existem
+- O login devolve um **token** (JWT), guardado no `expo-secure-store` junto com a sessão. Todas as chamadas à API, menos login e cadastro, levam esse token no cabeçalho `Authorization`, e a API só entrega os dados do próprio profissional
+- O token vale 7 dias. Quando ele vence, o app pede o login de novo, mas **não apaga** o que foi registrado sem internet. Se quem entrar for outro profissional, os dados locais do anterior são apagados antes
 - O endereço da API fica no `.env.local`, que não vai para o repositório
 
 ## Componentes reutilizáveis

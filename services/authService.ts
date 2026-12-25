@@ -16,6 +16,12 @@ interface PsicologoResposta {
   lookupId: string;
   nome: string;
   email: string;
+  token: string;
+}
+
+export interface Acesso {
+  psicologo: Psicologo;
+  token: string;
 }
 
 const MENSAGEM_LOGIN_INVALIDO = 'E-mail ou senha inválidos.';
@@ -24,7 +30,10 @@ const MENSAGEM_SEM_CONEXAO = 'Sem conexão com o servidor. É preciso estar cone
 
 const normalizarEmail = (email: string) => email.trim().toLowerCase();
 
-const toPsicologo = (r: PsicologoResposta): Psicologo => ({ id: r.lookupId, nome: r.nome, email: r.email });
+const toAcesso = (r: PsicologoResposta): Acesso => ({
+  psicologo: { id: r.lookupId, nome: r.nome, email: r.email },
+  token: r.token,
+});
 
 function traduzirErro(error: unknown, mensagens: { 401?: string; 409?: string }): never {
   if (!(error instanceof ApiError)) throw error;
@@ -40,7 +49,7 @@ function traduzirErro(error: unknown, mensagens: { 401?: string; 409?: string })
   throw new AuthError('O servidor está com problemas. Tente novamente em instantes.');
 }
 
-export async function cadastrarPsicologo(form: PsicologoCadastroForm): Promise<Psicologo> {
+export async function cadastrarPsicologo(form: PsicologoCadastroForm): Promise<Acesso> {
   const dados = { nome: form.nome.trim(), email: normalizarEmail(form.email), senha: form.senha };
 
   const erros = validarCadastro(dados);
@@ -48,13 +57,13 @@ export async function cadastrarPsicologo(form: PsicologoCadastroForm): Promise<P
 
   try {
     const resposta = await requisicaoApi<PsicologoResposta>('POST', '/psicologos/cadastrar', dados);
-    return toPsicologo(resposta);
+    return toAcesso(resposta);
   } catch (error) {
     traduzirErro(error, { 409: MENSAGEM_EMAIL_DUPLICADO });
   }
 }
 
-export async function autenticarPsicologo(form: LoginForm): Promise<Psicologo> {
+export async function autenticarPsicologo(form: LoginForm): Promise<Acesso> {
   const dados = { email: normalizarEmail(form.email), senha: form.senha };
 
   const erros = validarLogin(dados);
@@ -62,7 +71,7 @@ export async function autenticarPsicologo(form: LoginForm): Promise<Psicologo> {
 
   try {
     const resposta = await requisicaoApi<PsicologoResposta>('POST', '/psicologos/login', dados);
-    return toPsicologo(resposta);
+    return toAcesso(resposta);
   } catch (error) {
     traduzirErro(error, { 401: MENSAGEM_LOGIN_INVALIDO });
   }
