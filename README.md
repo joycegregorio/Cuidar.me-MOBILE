@@ -1,5 +1,7 @@
 # Cuidar.me — App Mobile
 
+[![CI](https://github.com/joycegregorio/Cuidar.me-MOBILE/actions/workflows/ci.yml/badge.svg)](https://github.com/joycegregorio/Cuidar.me-MOBILE/actions/workflows/ci.yml)
+
 Aplicativo mobile (React Native + Expo) para a gestão do consultório de uma psicóloga: cadastro de pacientes, agenda de consultas, anotações do dia e acesso por login.
 
 O app é **offline first**: tudo é salvo primeiro no próprio aparelho (SQLite) e enviado para a [API Cuidar.me (Spring Boot)](https://github.com/jhenniferknc/cuidarme-springboot) quando há internet. Sem conexão, o app continua funcionando normalmente.
@@ -236,6 +238,8 @@ A separação segue o fluxo **tela → repositório → banco**, e **fila → se
 Na primeira vez, é preciso **Cadastrar** a conta do profissional. A navegação por web (`expo start --web`) não é suportada, porque o `expo-secure-store` não existe nesse ambiente.
 
 **Se o app mostrar "sem conexão" com a API ligada:** confira se o IP do `.env.local` ainda é o do computador (ele muda ao trocar de rede) e reinicie com `npx expo start --clear`. Se o celular não alcançar a porta 8082, libere-a no firewall do computador.
+
+**Verificações:** `npx tsc --noEmit` confere os tipos e `npx expo lint` roda o lint. A cada push na `main` e a cada pull request, o GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) roda os dois.
 
 **Se aparecer "A variável de ambiente EXPO_PUBLIC_API_URL não está definida":** o arquivo `.env.local` (ou `.env`) não foi criado. Volte ao passo 2.
 
