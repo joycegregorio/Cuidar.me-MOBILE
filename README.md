@@ -239,7 +239,13 @@ Na primeira vez, é preciso **Cadastrar** a conta do profissional. A navegação
 
 **Se o app mostrar "sem conexão" com a API ligada:** confira se o IP do `.env.local` ainda é o do computador (ele muda ao trocar de rede) e reinicie com `npx expo start --clear`. Se o celular não alcançar a porta 8082, libere-a no firewall do computador.
 
-**Verificações:** `npx tsc --noEmit` confere os tipos e `npx expo lint` roda o lint. A cada push na `main` e a cada pull request, o GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) roda os dois.
+**Verificações:** `npx tsc --noEmit` confere os tipos, `npx expo lint` roda o lint e `npm test` roda os testes. A cada push na `main` e a cada pull request, o GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) roda os três.
+
+**Testes:** ficam em [`__tests__/`](__tests__) (Jest com o preset `jest-expo` e a React Native Testing Library) e não precisam da API, do banco nem de um celular: as chamadas de rede, o SQLite e o `expo-secure-store` são simulados. Eles cobrem:
+- o cliente da API: token enviado só fora do login e do cadastro, mensagens de erro, quais falhas podem ser tentadas de novo e o aviso de sessão expirada
+- a fila de sincronização: ordem e rotas de envio, o que fazer com cada resposta do servidor (sem conexão, 401, 409, 500) e o envio só com token
+- a sessão salva no aparelho e o `AuthProvider`: quando o token vence, o app pede login de novo sem apagar o que foi registrado offline, e só apaga os dados locais ao sair ou ao entrar com outra conta
+- o login e o cadastro (validações e mensagens) e as funções de datas e validação em `utils/`
 
 **Se aparecer "A variável de ambiente EXPO_PUBLIC_API_URL não está definida":** o arquivo `.env.local` (ou `.env`) não foi criado. Volte ao passo 2.
 
